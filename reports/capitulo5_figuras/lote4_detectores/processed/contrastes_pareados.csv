@@ -11,7 +11,7 @@ EWMA,Requisições HTTP iniciadas,ewma,request_starts,A3-F96,20,-1.0504201680672
 EWMA,Pacotes TCP ingressantes,ewma,ingress_packet_count,A3-F96,20,-0.9243697478991592,-2.310924369747898,-0.4621848739495787,0.95,BCa_block_mean,10000
 EWMA,Payload TCP ingressante (bytes),ewma,ingress_tcp_payload_length_sum_bytes,A3-F96,20,-0.4201680672268904,-1.2184873949579815,-0.12605042016806733,0.95,BCa_block_mean,10000
 EWMA,Duração média HTTP,ewma,mean_duration_ms,A3-F96,20,0.0,-60.73614619083052,60.73614619083052,0.95,Hoeffding_degenerate,10000
-CUSUM-freeze,Requisições HTTP iniciadas,cusum-freeze,request_starts,A3-F96,20,-22.90581232492998,-25.51050420168067,-20.763305322128854,0.95,BCa_block_mean,10000
-CUSUM-freeze,Pacotes TCP ingressantes,cusum-freeze,ingress_packet_count,A3-F96,20,-2.226890756302522,-3.2352941176470598,-1.5546218487394976,0.95,BCa_block_mean,10000
-CUSUM-freeze,Payload TCP ingressante (bytes),cusum-freeze,ingress_tcp_payload_length_sum_bytes,A3-F96,20,-12.653711484593838,-14.334632695929342,-11.183473389355747,0.95,BCa_block_mean,10000
-CUSUM-freeze,Duração média HTTP,cusum-freeze,mean_duration_ms,A3-F96,20,0.0,-60.73614619083052,60.73614619083052,0.95,Hoeffding_degenerate,10000
+CUSUM com congelamento,Requisições HTTP iniciadas,cusum-freeze,request_starts,A3-F96,20,-22.90581232492998,-25.51050420168067,-20.763305322128854,0.95,BCa_block_mean,10000
+CUSUM com congelamento,Pacotes TCP ingressantes,cusum-freeze,ingress_packet_count,A3-F96,20,-2.226890756302522,-3.2352941176470598,-1.5546218487394976,0.95,BCa_block_mean,10000
+CUSUM com congelamento,Payload TCP ingressante (bytes),cusum-freeze,ingress_tcp_payload_length_sum_bytes,A3-F96,20,-12.653711484593838,-14.334632695929342,-11.183473389355747,0.95,BCa_block_mean,10000
+CUSUM com congelamento,Duração média HTTP,cusum-freeze,mean_duration_ms,A3-F96,20,0.0,-60.73614619083052,60.73614619083052,0.95,Hoeffding_degenerate,10000

@@ -176,7 +176,7 @@ def figure_d() -> dict:
     write_csv("f51d_flooding.csv", out)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), layout="constrained")
-    fig.suptitle("Limitações observadas na geração do HTTP Request Flooding", fontsize=12, fontweight="bold")
+    fig.suptitle("Limitações observadas na geração da inundação HTTP", fontsize=12, fontweight="bold")
     x = [r["nominal_rps"] for r in out]
     y = [r["started_rps"] for r in out]
     ax1.plot([0, max(x)], [0, max(x)], color=GREY, linestyle="--", linewidth=1.2,

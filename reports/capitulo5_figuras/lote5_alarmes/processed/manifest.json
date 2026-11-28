@@ -268,8 +268,8 @@
     "experiment_results/scientific-energy-powersaver-20261109/analysis/mean_duration_ms/TEST/ps_direct80_078_F96/manifest.json": "c8471306d98cf1216e19d93618f77f9aaf472476356ae43fc1ab9ca316bab66b",
     "experiment_results/scientific-energy-powersaver-20261109/analysis/mean_duration_ms/TEST/ps_direct80_079_L2/manifest.json": "045453b780acb638a00e8638bfc66916b7ffdae7861db0dc6e70312b97739eb0",
     "experiment_results/scientific-energy-powersaver-20261109/analysis/mean_duration_ms/TEST/ps_direct80_080_A3/manifest.json": "eb00f5fdd6882ea160febefaa75dba91605a8986ba77d6bac59f977f54b6fdf4",
-    "reports/capitulo5_figuras/lote4_detectores/tables/t53a_desempenho_detectores.csv": "833e97feba6bf1a3033fc48f2515b53f8b8ec84c285f4a87984af4aa81208990",
-    "reports/capitulo5_figuras/lote4_detectores/processed/recalls_e_contrastes.csv": "bcb3d664a705f7a9404cd1537fe4b8e918f0327f98a47ceb5f9231fad00042ad",
-    "reports/capitulo5_figuras/lote4_detectores/tables/metricas_complementares.csv": "49458f4c59fdae3ec569974527ebeba93c512a6a48cb4fc16187d37d7f0fea5c"
+    "reports/capitulo5_figuras/lote4_detectores/tables/t53a_desempenho_detectores.csv": "c130d8798d356e91c5f6cf22e01348b642ee476fea5fb879af1e13cb77b612e1",
+    "reports/capitulo5_figuras/lote4_detectores/processed/recalls_e_contrastes.csv": "e1eec5d9c2f2631289f5d30b4d62496563ae8bc81516cec4e4e67fdb21fa9fa8",
+    "reports/capitulo5_figuras/lote4_detectores/tables/metricas_complementares.csv": "b9ab2727cc2c3a833ed7d79e469452dc507a4994254fe148a881686555460769"
   }
 }

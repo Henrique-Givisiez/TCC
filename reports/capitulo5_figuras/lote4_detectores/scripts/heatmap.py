@@ -74,7 +74,7 @@ def draw(main: pd.DataFrame) -> None:
     colorbar.outline.set_visible(False)
     fig.suptitle("Recall dos detectores nos mecanismos ofensivos", fontsize=14,
                  fontweight="bold", y=.96)
-    fig.text(.5, .045, "20 execuções por cenário · Recall médio por execução · Período [150,270) s",
+    fig.text(.5, .045, "20 execu'ções por cenário · Recall médio por execução · Período [150,270) s",
              ha="center", fontsize=9, color="#263238")
     fig.subplots_adjust(left=.135, right=.89, top=.79, bottom=.21, wspace=.18)
     directory = OUT / "figures"

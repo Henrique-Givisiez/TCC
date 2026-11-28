@@ -11,7 +11,7 @@ EWMA,Requisições HTTP iniciadas,ewma,request_starts,0.9166666666666666,20,98.9
 EWMA,Pacotes TCP ingressantes,ewma,ingress_packet_count,0.9444444444444446,20,99.07563025210084,20,100.0
 EWMA,Payload TCP ingressante (bytes),ewma,ingress_tcp_payload_length_sum_bytes,0.9166666666666666,20,99.57983193277312,20,100.0
 EWMA,Duração média HTTP,ewma,mean_duration_ms,1.5138888888888888,20,100.0,20,100.0
-CUSUM-freeze,Requisições HTTP iniciadas,cusum-freeze,request_starts,0.4861111111111111,20,76.30252100840337,20,99.20833333333334
-CUSUM-freeze,Pacotes TCP ingressantes,cusum-freeze,ingress_packet_count,0.4583333333333334,20,97.77310924369749,20,100.0
-CUSUM-freeze,Payload TCP ingressante (bytes),cusum-freeze,ingress_tcp_payload_length_sum_bytes,0.4583333333333333,20,86.55462184873952,20,99.20833333333334
-CUSUM-freeze,Duração média HTTP,cusum-freeze,mean_duration_ms,0.9722222222222222,20,100.0,20,100.0
+CUSUM com congelamento,Requisições HTTP iniciadas,cusum-freeze,request_starts,0.4861111111111111,20,76.30252100840337,20,99.20833333333334
+CUSUM com congelamento,Pacotes TCP ingressantes,cusum-freeze,ingress_packet_count,0.4583333333333334,20,97.77310924369749,20,100.0
+CUSUM com congelamento,Payload TCP ingressante (bytes),cusum-freeze,ingress_tcp_payload_length_sum_bytes,0.4583333333333333,20,86.55462184873952,20,99.20833333333334
+CUSUM com congelamento,Duração média HTTP,cusum-freeze,mean_duration_ms,0.9722222222222222,20,100.0,20,100.0

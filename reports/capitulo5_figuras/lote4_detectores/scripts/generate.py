@@ -27,7 +27,7 @@ FNAMES = {"request_starts": "Requisições HTTP iniciadas", "ingress_packet_coun
           "mean_duration_ms": "Duração média HTTP"}
 SHORT = {"request_starts": "Requisições HTTP", "ingress_packet_count": "Pacotes TCP",
          "ingress_tcp_payload_length_sum_bytes": "Payload TCP", "mean_duration_ms": "Duração HTTP"}
-MNAMES = {"zscore": "Z-Score", "cov": "CoV", "ewma": "EWMA", "cusum-freeze": "CUSUM-freeze"}
+MNAMES = {"zscore": "Z-Score", "cov": "CoV", "ewma": "EWMA", "cusum-freeze": "CUSUM com congelamento"}
 COLORS = {"zscore": "#416A88", "cov": "#A95F30", "ewma": "#215647", "cusum-freeze": "#765B83"}
 
 
