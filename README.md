@@ -188,4 +188,4 @@ das figuras não foram executadas nesta revisão documental.
 | [reports/](reports/) | Auditorias, pilotos e séries derivadas; o inventário final orienta a seleção para a monografia. |
 | [results/](results/) | Artefatos de análises anteriores; não confundir com a campanha definitiva identificada acima. |
 | `experiment_results/` | Destino local dos runners e da coleta original. A campanha definitiva neste caminho não acompanha o clone. |
-| [docs/](docs/) e [legacy/](legacy/README.md) | Documentação técnica e histórico. Roadmaps e etapas registram o estado da época; o legado preserva orquestradores/injetores anteriores. Veja as [notas de organização](docs/project_organization.md) para localizar caminhos antigos. |
+| [docs/](docs/) | Documentação técnica. Roadmaps e etapas registram o estado da época; Veja as [notas de organização](docs/project_organization.md) para localizar caminhos antigos. |
