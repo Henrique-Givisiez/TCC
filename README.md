@@ -1,111 +1,191 @@
-# EDOS_SIM2
+# Caracterização Experimental de Ataques HTTP por Assimetria Computacional e Inundação: Impacto Operacional e Observabilidade
 
-Simulador acadêmico de DoS/EDoS com aplicação vítima em Docker, geração de tráfego, balanceamento, autoscaling e coleta de métricas.
+**Autor:** Henrique Givisiez dos Santos
 
-| Diretório | Conteúdo |
+**Orientador:** Prof. Dr. Jacir Luiz Bordim
+
+**Instituição:** Universidade de Brasília (UnB) — Engenharia de Computação
+
+**Trabalho de Conclusão de Curso**
+
+Este repositório reúne o simulador, a aplicação HTTP, os detectores estatísticos
+e os artefatos experimentais que sustentam a monografia. O objetivo é caracterizar
+o impacto operacional de ataques por assimetria computacional e inundação HTTP,
+observando atendimento legítimo, recursos, filas e sinais disponíveis à detecção.
+
+A campanha definitiva `energy-powersaver-20261109` contém **80 execuções**:
+4 BASELINE, 8 CAL_A, 8 CAL_B e **60 TEST**. BASELINE ajusta os modelos; CAL_A
+calibra limiares; CAL_B verifica elegibilidade. A avaliação usa somente TEST,
+em **20 blocos pareados**, cada um com L2 (legítimo), A3 (assimetria) e F96
+(inundação). São 20 execuções por cenário, com uma vítima e dois workers.
+A emissão ofensiva ocorre em `[150,270)` s; a análise temporal cobre `[30,390)` s.
+As fontes desta contagem são o [plano da campanha](experiments/protocols/energy-powersaver-20261109/plan.json)
+e o [inventário das execuções concluídas](reports/scientific_campaign_visualization_20261112/inventario_execucoes.csv).
+Pilotos e ensaios de preparação não integram essas 80 execuções.
+
+O tráfego legítimo nominal é de 16 RPS em `/medium`. A3 acrescenta 8 RPS em
+`/expensive`; F96 acrescenta 64 RPS em `/medium`, com orçamento de concorrência
+96 (o nome F96 não significa 96 RPS). Os detectores observam inícios HTTP,
+pacotes TCP ingressantes, bytes de payload TCP e duração média HTTP; CPU é
+um indicador operacional, não uma característica da matriz final de detecção.
+
+Na fase de emissão, o sucesso HTTP 2xx legítimo médio foi **100% em L2,
+9,24% em A3 e 35,06% em F96**; os timeouts foram 0%, 90,76% e 64,94%.
+A CPU média da vítima, por snapshots nativos, foi 51,23%, 212,03% e 235,66%
+(100% corresponde aproximadamente a um processador lógico). Esses valores vêm da
+[T5.2-A em CSV](reports/capitulo5_figuras/consolidacao_final/tables/t52a_indicadores_operacionais.csv):
+indicador por execução, resumido por média e desvio-padrão amostral entre 20 execuções.
+O sucesso é **eventual da coorte de inícios HTTP**, não atendimento dentro de um prazo;
+o denominador difere do indicador operacional oficial em 22 execuções.
+
+Na [T5.3-A em CSV](reports/capitulo5_figuras/consolidacao_final/tables/t53a_desempenho_detectores.csv),
+Z-Score, EWMA e CUSUM com congelamento detectaram eventos em 20/20 execuções
+ofensivas em cada característica, com recall por janela variável. O CoV detectou
+somente 2/20, 3/20 e 7/20 execuções A3 em inícios HTTP, pacotes e payload TCP;
+em F96 detectou 20/20 nesses sinais, mas com recall de aproximadamente 2,58%.
+Detecção do evento e recall temporal são medidas distintas. As comparações se
+referem às configurações selecionadas, que diferem em taxa, endpoint e concorrência;
+não isolam o efeito de uma única variável.
+
+## Onde encontrar os resultados
+
+Comece pelo **[inventário final do Capítulo 5](reports/capitulo5_figuras/consolidacao_final/inventario.csv)**.
+Ele relaciona cada figura/tabela à campanha, amostra, estatística, gerador e status
+editorial. A [auditoria](reports/capitulo5_figuras/consolidacao_final/auditoria.md)
+detalha definições e limites; o [manifesto de cópias](reports/capitulo5_figuras/consolidacao_final/manifesto_copias.csv)
+registra os hashes. A consolidação reúne 11 figuras (PDF/PNG) e duas tabelas
+(TeX/CSV). Há itens `Revisar` e `Pendente`, inclusive a escolha de diagramação dos
+mapas de alarmes; a presença na pasta não significa aprovação editorial final.
+Nesta revisão, as 26 cópias conferiram com os hashes do manifesto, mas 14
+diferem dos arquivos atuais dos lotes: a consolidação preserva uma seleção,
+não uma sincronização automática. Na T5.3-A, os valores numéricos coincidem;
+o lote usa o nome “CUSUM com congelamento” onde a cópia usa “CUSUM-freeze”.
+
+| Etapa e pergunta | Artefatos para consulta | Scripts e insumos para regeneração |
+| --- | --- | --- |
+| **Pilotos exploratórios A2/B1/B2:** custo dos endpoints, limite de geração e atendimento combinado | [Figuras F5.1-B/D/E e definições](reports/capitulo5_figuras/lote1_exploratoria/README.md) | [Gerador do lote 1](reports/capitulo5_figuras/lote1_exploratoria/scripts/generate.py). Os nove CSVs/manifests de entrada de A2/B1/B2 e os derivados do lote estão versionados; bastam para redesenhar as três figuras. Reprocessar a coleta original exige os logs brutos referidos nos manifests dos pilotos. |
+| **Preparação da campanha:** ambiente, pilotos e contrato científico | [Protocolo de ambiente e operação](docs/energy_powersaver_campaign_20261109.md), [protocolo C1.3.5/O3](docs/scientific_protocol_direct_c135_o3_20261108.json) e [bundle de configurações](experiments/protocols/energy-powersaver-20261109/) | São registros de preparação, não evidências finais de desempenho. O documento de ambiente conserva o estado histórico “preparação”; o inventário de execuções e os relatórios posteriores registram a campanha concluída. Nova coleta exige o ambiente, imagens e referências ambientais originais. |
+| **TEST definitivo:** atendimento legítimo | [F5.2-A — duração e timeouts](reports/capitulo5_figuras/consolidacao_final/figures/f52a_duracao_http_timeouts_alternativa.pdf), [F5.2-C — sucesso e timeouts](reports/capitulo5_figuras/consolidacao_final/figures/f52c_sucesso_timeouts.pdf), [dados e definições do lote 2](reports/capitulo5_figuras/lote2_atendimento_legitimo/README.md) | [Gerador do lote 2](reports/capitulo5_figuras/lote2_atendimento_legitimo/scripts/generate.py). CSVs HTTP/temporais, plano, inventário e manifests derivados acompanham o clone; o script completo também exige os 60 `dataset/metadata/effective_config.json` da coleta TEST, não versionados. A duração 2xx é condicionada à resposta: a cobertura em A3/F96 durante a emissão é baixa. |
+| **TEST definitivo:** CPU, memória e filas | [F5.2-D — recursos](reports/capitulo5_figuras/consolidacao_final/figures/f52d_cpu_memoria.pdf), [F5.2-E — fila](reports/capitulo5_figuras/consolidacao_final/figures/f52e_filas_espera.pdf), [T5.2-A em TeX](reports/capitulo5_figuras/consolidacao_final/tables/t52a_indicadores_operacionais.tex), [definições do lote 3](reports/capitulo5_figuras/lote3_operacional/README.md) | [Gerador do lote 3](reports/capitulo5_figuras/lote3_operacional/scripts/generate.py). Snapshots Docker, memória, operações, séries temporais e tabelas derivadas estão versionados. O fluxo completo também reconstrói filas das fontes e exige, para cada TEST, `raw/diagnostics/metadata.json`, `raw/source_inventory.json` e `events.jsonl`/`events.summary.json` das duas fontes legítimas, ausentes no clone. |
+| **TEST definitivo:** desempenho dos 16 pares detector × característica | [T5.3-A em TeX](reports/capitulo5_figuras/consolidacao_final/tables/t53a_desempenho_detectores.tex), [F5.3-B — recall](reports/capitulo5_figuras/consolidacao_final/figures/f53b_recall_heatmap.pdf), [contrastes pareados e IC](reports/capitulo5_figuras/lote4_detectores/processed/contrastes_pareados.csv), [métricas complementares](reports/capitulo5_figuras/lote4_detectores/tables/metricas_complementares.csv) | [Gerador do lote 4](reports/capitulo5_figuras/lote4_detectores/scripts/generate.py) e [mapa de recall](reports/capitulo5_figuras/lote4_detectores/scripts/heatmap.py). Tabelas e métricas por execução estão versionadas. Ambos exigem o resumo oficial `analysis/summary/manifest.json`, oito manifests CAL_A/CAL_B e 240 manifests de avaliação TEST da campanha, não versionados. Há caminhos absolutos e hashes de proveniência a conferir na restauração. |
+| **TEST definitivo:** persistência dos alarmes | [F5.3-C1 — A3](reports/capitulo5_figuras/consolidacao_final/figures/f53c_alarmes_binarios_assimetrico.pdf), [F5.3-C2 — F96](reports/capitulo5_figuras/consolidacao_final/figures/f53c_alarmes_binarios_flooding.pdf), [F5.3-D — pós-emissão](reports/capitulo5_figuras/consolidacao_final/figures/f53d_alarmes_post.pdf), [dados e definições do lote 5](reports/capitulo5_figuras/lote5_alarmes/README.md) | [Mapas binários](reports/capitulo5_figuras/lote5_alarmes/scripts/binary_maps.py) e [gerador POST](reports/capitulo5_figuras/lote5_alarmes/scripts/build.py). `processed/detectors.csv` da auditoria, proporções e tabelas POST estão versionados; os scripts também exigem os manifests oficiais descritos no lote 4 e as decisões TEST oficiais. Alarme após a emissão não é automaticamente falso positivo: pode haver trabalho ainda pendente. |
+
+Todos os destinos dos links acima são versionados e acompanham o clone. As
+entradas não versionadas da campanha ficam sob
+`experiment_results/scientific-energy-powersaver-20261109/`, ignorado pelo Git.
+Elas existem no ambiente local de pesquisa, mas **não são distribuídas pelo clone**.
+Os manifests dos lotes registram as entradas e seus hashes; consultar resultados
+prontos é possível offline, enquanto executar integralmente os geradores dos
+lotes 2–5 requer restaurar essas entradas. Os geradores escrevem nas pastas dos
+lotes; a consolidação final é uma cópia editorial separada.
+
+Como material complementar, a [reconstrução de FIN/RST](reports/qp3_fin_rst_reconstruction_20261128/README.md)
+documenta um procedimento reconstruído, distinto do gerador original não localizado.
+O CSV reconstruído acompanha o clone; reproduzir a contagem exige TShark e as
+60 PCAPs originais mais `raw/run_status.json`, não versionados. O CSV de tráfego
+sem flags TCP não substitui as capturas.
+
+## Como executar localmente
+
+Execute os comandos a partir da raiz. A verificação desta documentação foi feita
+em **Ubuntu 24.04.5 LTS, Linux x86_64, Python 3.12.3**, em um ambiente virtual novo,
+sem pacotes externos. Não é necessário instalar Docker ou capturar tráfego para
+consultar os resultados ou executar os testes seletivos abaixo.
+
+### Percurso offline: resultados e detectores
+
+Pré-requisitos: Python 3 com o módulo `venv` disponível e os arquivos do clone.
+A criação do ambiente e os testes usam apenas a biblioteca padrão, sem downloads:
+
+```bash
+python3 -m venv /tmp/tcc-readme-offline-venv
+source /tmp/tcc-readme-offline-venv/bin/activate
+python -B -m unittest tests.test_detection_framework tests.test_statistical_scores tests.test_ewma_cusum tests.test_cusum_freeze
+```
+
+Saída verificada: **`Ran 99 tests` e `OK`**. Esses testes usam séries sintéticas
+e diretórios temporários para verificar contratos, Z-Score, CoV, EWMA, CUSUM
+e CUSUM com congelamento. Não substituem a avaliação científica das 60 TEST.
+A suíte inteira contém testes com requisitos adicionais; este é o recorte offline
+validado para a banca.
+
+Para conferir a distribuição da campanha e ler os indicadores consolidados sem
+instalar pandas:
+
+```bash
+python -B - <<'PY'
+import csv
+import json
+from collections import Counter
+from pathlib import Path
+
+plan = json.loads(Path('experiments/protocols/energy-powersaver-20261109/plan.json').read_text())
+print(dict(Counter(e['partition'] for e in plan['entries'])))
+base = Path('reports/capitulo5_figuras/consolidacao_final/tables')
+with (base / 't52a_indicadores_operacionais.csv').open(newline='') as f:
+    for row in csv.DictReader(f):
+        print(row['indicador'], row['unidade'],
+              *(f"{s}={float(row[s + '_mean']):.2f}" if row[s + '_mean'] else f'{s}=NA'
+                for s in ('L2', 'A3', 'F96')))
+PY
+```
+
+A saída começa com `{'BASELINE': 4, 'CAL_A': 8, 'CAL_B': 8, 'TEST': 60}`.
+A linha de sucesso mostra `L2=100.00 A3=9.24 F96=35.06`. Os PDFs, PNGs e CSVs
+linkados também podem ser abertos diretamente em um leitor local.
+
+### Demonstração curta da aplicação com tráfego legítimo
+
+Requer o mesmo Python e, para os comandos do cliente, `curl`. Com a porta 8080
+livre, no primeiro terminal, a partir da raiz e com o ambiente virtual ativo:
+
+```bash
+APP_PORT=8080 INSTANCE_MAX_CONCURRENT_REQUESTS=2 python -B -m simulator.app.simple_server
+```
+
+O servidor anuncia `Simple app server running on port 8080` e `pool_size=2`.
+No segundo terminal:
+
+```bash
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/light
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/medium
+```
+
+Ambas as requisições foram verificadas com HTTP 200. O corpo contém `host=...`,
+`work=10000` ou `work=100000`, `sleep=0.0000s` e `elapsed=...s`; hostname e tempo
+variam. Encerre com `Ctrl+C` no terminal do servidor. A aplicação abre a porta em
+todas as interfaces do host; os comandos do cliente usam loopback. Esse percurso
+exercita somente a aplicação e seu pool, sem reproduzir a topologia experimental,
+a carga da campanha ou gerar os relatórios científicos.
+
+### Análise completa e simulador
+
+O [requirements.txt](requirements.txt) lista `docker` e `requests` para o simulador,
+e `numpy`, `pandas`, `scipy`, `matplotlib`, `openpyxl` para análise, gráficos e XLSX.
+Não lista pytest: o recorte acima usa `unittest`. As versões não estão fixadas,
+portanto esse arquivo não garante o ambiente exato da coleta. Instalar essas
+dependências requer rede ou um repositório local de pacotes; elas não são
+necessárias para os dois percursos curtos verificados.
+
+A coleta integral também requer Docker Engine acessível, imagens/configurações
+correspondentes, `tcpdump` com permissão de captura e os controles ambientais do
+protocolo. O entrypoint é [simulator/main_orchestrator.py](simulator/main_orchestrator.py);
+a configuração está em [experiments/configs/](experiments/configs/).
+Os runners criam e limpam contêineres e compartilham nomes de arquivos transitórios
+na raiz: execute-os sequencialmente. A coleta completa e a regeneração integral
+das figuras não foram executadas nesta revisão documental.
+
+## Mapa do repositório
+
+| Diretório | O que consultar |
 | --- | --- |
-| `simulator/` | Núcleo e configuração (`config.py`); vítima em `app/simple_server.py`. |
-| `experiments/` | Execução de cenários, grids, repetições e pipelines W-EDoS. |
-| `analysis/` | Processamento de CSV/XLSX, detecção existente, extração de features e gráficos. |
-| `results/` | Gráficos, dataset, capturas e logs antes dispersos na raiz. |
-| `experiment_results/` | Histórico experimental preservado no caminho original; os runners continuam gravando aqui. |
-| `docs/` | Documentação de módulos, relatórios, histórico e referências bibliográficas. |
-| `legacy/` | Orquestrador/injetor anteriores e snapshots de `Versions/`. |
-
-## Execução
-
-Execute os comandos **a partir da raiz do repositório**, usando Python 3 e as dependências de `requirements.txt` (preferencialmente em ambiente virtual):
-
-```bash
-python3 -m pip install -r requirements.txt
-python3 -m simulator.main_orchestrator --config experiments/configs/default.json
-```
-
-O entrypoint é `simulator/main_orchestrator.py`. Os parâmetros experimentais usam JSON e dataclasses em `simulator/experiment_config.py`; configuração técnica e caminhos permanecem em `simulator/config.py`. Veja [a configuração da Etapa 1](docs/experiment_configuration.md) e [o contrato de ground truth da Etapa 2](docs/ground_truth.md). O injetor ativo é **`traffic_injectorV0.py`**, apesar do nome; `legacy/traffic_injector.py` pertence ao fluxo anterior.
-
-A simulação exige Docker acessível e permissão de captura para `tcpdump`. `--help` e `--print-config` funcionam sem acessar Docker; a configuração é validada antes de inicializar os componentes. Ele cria/limpa contêineres da simulação. O build usa o `Dockerfile` da raiz, que copia `simulator/app/` para `/app` na imagem.
-
-Exemplos de experimentos e análises (podem executar baterias ou sobrescrever saídas):
-
-```bash
-python3 -m experiments.run_experiments_normal
-python3 -m experiments.wedos_combined_grid stage1a
-python3 -m analysis.run_burst_analysis
-python3 -m analysis.generate_presentation_graphs
-```
-
-Os subprocessos dos runners usam `python3`; ative o mesmo ambiente virtual no terminal. Use `python3 -m <pacote>.<módulo>` também para os demais scripts, em vez de executar seus arquivos por caminho.
-
-## Resultados e preservação
-
-Nesta etapa, `experiment_results/` permanece no lugar para evitar mover milhares de arquivos históricos. Os CSVs transitórios (`simulation_metrics.csv`, `rtt_log.csv`, `traffic_capture.csv`, `attack_events.csv`, `request_log.csv`, `run_status.json` e os dois logs de resumo) continuam na raiz até os runners os arquivarem. Não execute cenários concorrentes: eles compartilham esses nomes, como antes.
-
-Gráficos são gravados em `results/graficos/` ou `results/graficos_apresentacao/`; a extração de features usa `results/ml_dataset/features_raw.csv`. Análises de bursts preservam saídas ao lado dos arquivos de entrada. A análise manual de RTT pode produzir arquivos transitórios na raiz.
-
-O `.gitignore` evita novos logs, temporários e saídas automáticas conhecidas. Resultados já rastreados continuam versionados; para incluir intencionalmente uma nova saída ignorada, use `git add -f <arquivo>`. Não há regra global ignorando CSVs, XLSX ou PCAPs; o dataset continua rastreado.
-
-A referência histórica é `develop_loadbalancer`. A organização estrutural não modifica algoritmos, parâmetros experimentais ou formatos de dados. Veja [as notas da organização](docs/project_organization.md) e [os limites do código legado](legacy/README.md).
-
-A topologia fixa com uma vítima, autoscaler desligado e validação sequencial
-A/B/C está descrita em [docs/single_victim.md](docs/single_victim.md).
-A configuração dedicada é [single_victim.json](experiments/configs/single_victim.json).
-
-A Etapa 4 oferece [proxy HTTP NGINX real](docs/http_proxy.md), endpoint único e
-vítimas sem portas publicadas, em [proxy_single_victim.json](experiments/configs/proxy_single_victim.json).
-Os perfis anteriores mantêm `load_balancer.enabled=false`. Veja a
-[validação da Etapa 4](docs/http_proxy_validation.md).
-
-A Etapa 5 oferece [origens de rede em containers](docs/container_sources.md),
-com redes de entrada/backend separadas, inventário de sources e agregação de logs.
-Use `experiments/configs/container_sources.json`; o modo histórico no host continua
-explícito para regressões. O [registro de validação](docs/container_sources_validation.md)
-reúne resultados e artefatos da implementação.
-
-A Etapa 6 oferece [operações com custo definido na vítima](docs/application_operations.md):
-`/light`, `/medium` e `/expensive`. Use
-`experiments/configs/application_operations.json` para o novo fluxo via sources e NGINX.
-Os demais paths preservam o mecanismo legado `work`/`sleep` para compatibilidade.
-
-A Etapa 7 oferece [padrões temporais de ataque](docs/attack_patterns.md):
-`ContinuousFlood` preserva o comportamento histórico e `PeriodicBurst` alterna
-bursts e silêncio, sem transportar backlog. Veja
-`experiments/configs/periodic_burst.json`. `attack.rate` é RPS por atacante/source;
-somente o orçamento de send workers é dividido entre sources.
-
-A Etapa 8 acrescenta [exportação padronizada do dataset](docs/dataset.md), com
-manifest/schema version 1, arquivos observados preservados byte a byte e separação
-de metadata, tráfego, serviço, infraestrutura, ground truth e evidências.
-Use `python3 -m experiments.export_dataset RUN_DIRECTORY DATASET_DIRECTORY`.
-O entrypoint opcional `experiments.dataset_run` registra proveniência antes de
-invocar a simulação existente. Runs incompletos são preservados explicitamente.
-
-A Etapa 9 oferece [validação científica offline](docs/dataset_scientific_validation.md),
-com `dataset_valid` separado de `analysis_eligible` e checks estruturais, semânticos
-e de qualidade. Use `python3 -m experiments.validate_dataset DATASET_DIRECTORY
---output REPORT_OUTSIDE_DATASET.json`. O relatório preserva warnings e evidências;
-o dataset permanece somente leitura.
-
-A Etapa 10 oferece [features e séries regulares](docs/feature_timeseries.md),
-com grade decimal `[start,end)`, famílias network/service/infrastructure e labels
-separados. Use `python3 -m experiments.extract_features DATASET --validation-report
-REPORT --output FEATURE_DATASET --window-size-seconds 1`. Exige elegibilidade
-Stage 9 e verifica hashes dos inputs. Não aplica detectores ou tratamento estatístico.
-
-O [resumo offline de serviço](docs/service_summary.md) agrega `request_log.csv`
-por execução, classe e fase, separando inícios, términos e durações por coorte.
-O [plano documental de DEVELOPMENT](experiments/protocols/development_service_plan_20261027.json)
-e suas [decisões pendentes](docs/development_service_pending_20261027.md) preparam
-a nova campanha, sem configurações executáveis ou liberação de experimentos.
-
-A [variante CUSUM com congelamento](docs/cusum_freeze.md) mantém candidato,
-decisão e atualização de estado vinculados ao mesmo limiar explícito. Possui
-validação sintética e adaptador DEVELOPMENT próprios; a
-[calibração científica permanece pendente](docs/cusum_freeze_calibration_pending.md).
-
-O [roadmap atualizado em 29/10](docs/new_campaign_roadmap_status_20261029.md)
-consolida D1, D2, pilotos D3, D3_cost e o
-[encerramento de D3_origins R2](docs/development_d3_origins_closure_20261029.md).
-Propõe quatro condições finais, com orçamento e escolhas ainda para decisão;
-integração científica do CUSUM congelado, partições independentes, repetições e
-intervalos de confiança permanecem pendentes. O roadmap histórico e as
-revisões/manifests anteriores ficam preservados; não há liberação de nova coleta.
+| [simulator/](simulator/) | Orquestração, fontes de tráfego, instrumentação e captura. O injetor ativo é `traffic_injectorV0.py`. |
+| [simulator/app/](simulator/app/) | Aplicação HTTP e operações `/light`, `/medium`, `/expensive`. |
+| [analysis/detection/](analysis/detection/) | Detectores, contratos, calibração e avaliação; veja o [guia do framework](docs/detection_framework.md). |
+| [tests/](tests/) | Testes sintéticos, de contratos e de integração; o recorte offline está acima. |
+| [experiments/](experiments/) | Runners, exportação/validação de datasets, features, configurações e protocolos. |
+| [reports/capitulo5_figuras/](reports/capitulo5_figuras/) | Lotes, scripts, dados derivados e consolidação editorial do Capítulo 5. |
+| [reports/](reports/) | Auditorias, pilotos e séries derivadas; o inventário final orienta a seleção para a monografia. |
+| [results/](results/) | Artefatos de análises anteriores; não confundir com a campanha definitiva identificada acima. |
+| `experiment_results/` | Destino local dos runners e da coleta original. A campanha definitiva neste caminho não acompanha o clone. |
+| [docs/](docs/) e [legacy/](legacy/README.md) | Documentação técnica e histórico. Roadmaps e etapas registram o estado da época; o legado preserva orquestradores/injetores anteriores. Veja as [notas de organização](docs/project_organization.md) para localizar caminhos antigos. |
